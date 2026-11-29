@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe Test Lab</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--muted:#5d6b85;--line:#cfd6e4;--acc:#5b3df5;--acc-ink:#fff;--ok:#0b7a55;--err:#c2255c;--okbg:#e3f6ee;--errbg:#fde8ef}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1424;--card:#181f36;--ink:#e8ecf7;--muted:#9aa7c7;--line:#2c3656;--acc:#8b76ff;--acc-ink:#0f1424;--ok:#4fd1a0;--err:#ff7da5;--okbg:#12302a;--errbg:#3a1a28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{line-height:1.2;margin:0 0 .6rem}
+.wrap{max-width:900px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.25rem;margin-bottom:1.25rem}
+label{display:block;font-weight:600;margin:.8rem 0 .25rem}
+input[type=text],input[type=password],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;padding:.55rem .65rem;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.inline{display:inline-flex;align-items:center;gap:.4rem;margin:.2rem 1rem .2rem 0;font-weight:400}
+.inline input{width:auto}
+button{font:inherit;cursor:pointer;border-radius:6px;padding:.55rem 1rem;border:1.5px solid var(--acc);background:var(--card);color:var(--acc);font-weight:600;margin:.25rem .25rem .25rem 0}
+button.primary{background:var(--acc);color:var(--acc-ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--err);font-size:.9rem;min-height:1.1rem;margin-top:.2rem}
+.msg{padding:.7rem .9rem;border-radius:6px;margin-top:1rem}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.bad{background:var(--errbg);color:var(--err)}
+.hint{color:var(--muted);font-size:.9rem}
+header.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+nav{display:flex;gap:.25rem;flex-wrap:wrap;margin-bottom:1rem}
+nav button{margin:0}
+nav button[aria-selected=true]{background:var(--acc);color:var(--acc-ink)}
+[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line)}
+th{cursor:pointer;user-select:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.spin{display:inline-block;width:1rem;height:1rem;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.tip{position:relative;display:inline-block;padding:.5rem 1rem;border:1.5px dashed var(--muted);border-radius:6px}
+.tip span{display:none;position:absolute;left:0;top:110%;background:var(--ink);color:var(--bg);padding:.3rem .6rem;border-radius:6px;white-space:nowrap;z-index:5}
+.tip:hover span{display:block}
+.cdrop{position:relative;display:inline-block}
+.cdrop ul{position:absolute;list-style:none;margin:2px 0 0;padding:0;background:var(--card);border:1.5px solid var(--line);border-radius:6px;min-width:11rem;z-index:5}
+.cdrop li{padding:.45rem .7rem;cursor:pointer}
+.cdrop li:hover{background:var(--bg)}
+.overlay{position:fixed;inset:0;background:rgba(10,14,30,.6);display:flex;align-items:center;justify-content:center;z-index:20}
+.modal{background:var(--card);border-radius:10px;padding:1.5rem;max-width:26rem;width:90%}
+#toast{position:fixed;right:1rem;bottom:1rem;background:var(--ink);color:var(--bg);padding:.7rem 1rem;border-radius:8px;z-index:30}
+iframe{width:100%;height:120px;border:1.5px solid var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- LOGIN -->
+<section id="login-view" class="card" style="max-width:420px;margin:3rem auto">
+  <h1>Vibe Test Lab</h1>
+  <p class="hint">A practice site for Selenium. Log in to reach the test pages.</p>
+  <label for="username">User ID</label>
+  <input type="text" id="username" name="username" autocomplete="off" placeholder="User ID">
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" placeholder="Password">
+  <label class="inline" style="margin-top:.8rem"><input type="checkbox" id="show-password"> Show password</label>
+  <div><button id="login-btn" class="primary">Log in</button> <a href="#" id="forgot-link">Forgot password?</a></div>
+  <div id="login-error" class="msg bad" role="alert" hidden></div>
+</section>
+
+<!-- APP -->
+<section id="app-view" hidden>
+  <header class="top">
+    <h1>Vibe Test Lab</h1>
+    <div><span id="welcome-msg"></span> <button id="logout-btn">Log out</button></div>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-tab="form" id="nav-form" aria-selected="true">Registration form</button>
+    <button role="tab" data-tab="controls" id="nav-controls" aria-selected="false">Controls</button>
+    <button role="tab" data-tab="table" id="nav-table" aria-selected="false">Table</button>
+    <button role="tab" data-tab="dynamic" id="nav-dynamic" aria-selected="false">Dynamic and frames</button>
+  </nav>
+
+  <!-- FORM -->
+  <div id="tab-form" class="card">
+    <h2>Candidate registration</h2>
+    <form id="reg-form" novalidate>
+      <div class="grid">
+        <div><label for="firstName">First name</label><input type="text" id="firstName"><div class="err" id="err-firstName"></div></div>
+        <div><label for="lastName">Last name</label><input type="text" id="lastName"><div class="err" id="err-lastName"></div></div>
+        <div><label for="email">Email</label><input type="email" id="email"><div class="err" id="err-email"></div></div>
+        <div><label for="phone">Phone (10 digits)</label><input type="tel" id="phone"><div class="err" id="err-phone"></div></div>
+        <div><label for="country">Country</label>
+          <select id="country"><option value="">Select country</option><option>India</option><option>USA</option><option>UK</option></select>
+          <div class="err" id="err-country"></div></div>
+        <div><label for="state">State</label><select id="state" disabled><option value="">Select country first</option></select><div class="err" id="err-state"></div></div>
+        <div><label for="dob">Date of birth</label><input type="date" id="dob"><div class="err" id="err-dob"></div></div>
+        <div><label for="experience">Experience: <b id="exp-out">2</b> years</label><input type="range" id="experience" min="0" max="20" value="2" style="width:100%"></div>
+      </div>
+      <label>Gender</label>
+      <div id="gender-group">
+        <label class="inline"><input type="radio" name="gender" value="Male"> Male</label>
+        <label class="inline"><input type="radio" name="gender" value="Female"> Female</label>
+        <label class="inline"><input type="radio" name="gender" value="Other"> Other</label>
+      </div>
+      <div class="err" id="err-gender"></div>
+      <label>Skills</label>
+      <div id="skills-group">
+        <label class="inline"><input type="checkbox" name="skills" value="Selenium"> Selenium</label>
+        <label class="inline"><input type="checkbox" name="skills" value="TestNG"> TestNG</label>
+        <label class="inline"><input type="checkbox" name="skills" value="Maven"> Maven</label>
+        <label class="inline"><input type="checkbox" name="skills" value="API testing"> API testing</label>
+      </div>
+      <div class="err" id="err-skills"></div>
+      <label for="tools">Tools used (hold Ctrl or Cmd for several)</label>
+      <select id="tools" multiple size="3"><option>Jenkins</option><option>Git</option><option>Postman</option><option>JIRA</option></select>
+      <label for="resume">Resume</label>
+      <input type="file" id="resume">
+      <label for="comments">Why should we hire you?</label>
+      <textarea id="comments" rows="3"></textarea>
+      <label class="inline" style="margin-top:.8rem"><input type="checkbox" id="terms"> I agree to the terms</label>
+      <div class="err" id="err-terms"></div>
+      <button type="button" id="submit-btn" class="primary">Submit</button>
+      <button type="reset" id="reset-btn">Reset</button>
+    </form>
+    <div id="form-success" class="msg ok" role="status" hidden></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div id="tab-controls" class="card" hidden>
+    <h2>Buttons</h2>
+    <button id="click-btn">Click me</button>
+    <button id="double-btn">Double click me</button>
+    <button id="right-btn">Right click me</button>
+    <p id="click-result" role="status">No action yet.</p>
+
+    <h2>Browser alerts</h2>
+    <button id="alert-btn">Alert</button>
+    <button id="confirm-btn">Confirm</button>
+    <button id="prompt-btn">Prompt</button>
+    <p id="alert-result" role="status">No alert shown yet.</p>
+
+    <h2>Modal and toast</h2>
+    <button id="modal-btn">Open modal</button>
+    <button id="toast-btn">Show toast</button>
+
+    <h2>Hover</h2>
+    <div class="tip" id="hover-box">Hover over me<span id="hover-tip">Hidden tooltip text</span></div>
+
+    <h2>Custom dropdown (not a select)</h2>
+    <div class="cdrop">
+      <button id="cdrop-btn" aria-haspopup="listbox">Choose a browser</button>
+      <ul id="cdrop-list" role="listbox" hidden>
+        <li role="option">Chrome</li><li role="option">Firefox</li><li role="option">Edge</li><li role="option">Safari</li>
+      </ul>
+    </div>
+    <p id="cdrop-result">Nothing chosen.</p>
+
+    <h2>Links</h2>
+    <a href="data:text/html,<h1 id='new-tab-heading'>New tab opened</h1>" target="_blank" id="new-tab-link">Open in new tab</a>
+  </div>
+
+  <!-- TABLE -->
+  <div id="tab-table" class="card" hidden>
+    <h2>Employees</h2>
+    <label for="filter">Filter by name or role</label>
+    <input type="text" id="filter" placeholder="Type to filter">
+    <div style="overflow-x:auto;margin-top:.8rem">
+      <table id="emp-table"><thead><tr><th data-col="name" id="th-name">Name</th><th data-col="role" id="th-role">Role</th><th data-col="salary" id="th-salary">Salary</th><th>Action</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p id="row-count" class="hint"></p>
+    <h3>Add employee</h3>
+    <div class="grid">
+      <div><label for="new-name">Name</label><input type="text" id="new-name"></div>
+      <div><label for="new-role">Role</label><input type="text" id="new-role"></div>
+    </div>
+    <button id="add-row-btn" class="primary">Add row</button>
+  </div>
+
+  <!-- DYNAMIC -->
+  <div id="tab-dynamic" class="card" hidden>
+    <h2>Delayed content (3 seconds)</h2>
+    <button id="load-btn">Start loading</button>
+    <div id="loading" hidden><span class="spin"></span> Loading...</div>
+    <p id="loaded-text" hidden>Loaded. This element did not exist before.</p>
+
+    <h2>Button enables after 5 seconds</h2>
+    <button id="enable-start">Start timer</button>
+    <button id="delayed-btn" disabled>I am disabled for now</button>
+
+    <h2>Iframe</h2>
+    <iframe id="demo-frame" title="demo frame" srcdoc="<body style='font-family:sans-serif'><label>Inside frame <input id='frame-input' type='text'></label> <button id='frame-btn' onclick=&quot;document.getElementById('frame-out').textContent='Frame says: '+document.getElementById('frame-input').value&quot;>Send</button><p id='frame-out'></p></body>"></iframe>
+  </div>
+</section>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+const USER = "vibe coded UI", PASS = "givemethejob";
+const $ = id => document.getElementById(id);
+const show = (el, on) => el.hidden = !on;
+
+/* ---------- Login ---------- */
+function setLoggedIn(on){
+  show($("login-view"), !on); show($("app-view"), on);
+  if(on) $("welcome-msg").textContent = "Welcome, " + USER;
+  document.title = on ? "Dashboard | Vibe Test Lab" : "Vibe Test Lab";
+  try{ sessionStorage.setItem("vibeLogin", on ? "1" : ""); }catch(e){}
+}
+function doLogin(){
+  const u = $("username").value, p = $("password").value, box = $("login-error");
+  let m = "";
+  if(!u && !p) m = "Username and password are required.";
+  else if(!u) m = "Username is required.";
+  else if(!p) m = "Password is required.";
+  else if(u !== USER || p !== PASS) m = "Invalid user ID or password.";
+  if(m){ box.textContent = m; show(box, true); return; }
+  show(box, false); setLoggedIn(true);
+}
+$("login-btn").onclick = doLogin;
+["username","password"].forEach(i => $(i).addEventListener("keydown", e => { if(e.key === "Enter") doLogin(); }));
+$("show-password").onchange = e => $("password").type = e.target.checked ? "text" : "password";
+$("forgot-link").onclick = e => { e.preventDefault(); const b = $("login-error"); b.textContent = "Password reset is not available in this demo."; show(b, true); };
+$("logout-btn").onclick = () => { $("username").value = ""; $("password").value = ""; setLoggedIn(false); };
+try{ if(sessionStorage.getItem("vibeLogin")) setLoggedIn(true); }catch(e){}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => {
+    const on = x === b; x.setAttribute("aria-selected", on);
+    show($("tab-" + x.dataset.tab), on);
+  });
+});
+
+/* ---------- Form ---------- */
+const states = {India:["Haryana","Delhi","Karnataka"], USA:["California","Texas"], UK:["England","Scotland"]};
+$("country").onchange = e => {
+  const s = $("state"), list = states[e.target.value] || [];
+  s.innerHTML = list.length ? '<option value="">Select state</option>' + list.map(x => `<option>${x}</option>`).join("") : '<option value="">Select country first</option>';
+  s.disabled = !list.length;
+};
+$("experience").oninput = e => $("exp-out").textContent = e.target.value;
+function setErr(id, msg){ $("err-" + id).textContent = msg || ""; return !msg; }
+$("submit-btn").addEventListener("click", e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const gender = document.querySelector("input[name=gender]:checked");
+  const skills = [...document.querySelectorAll("input[name=skills]:checked")].map(x => x.value);
+  const r = [
+    setErr("firstName", v("firstName") ? "" : "First name is required."),
+    setErr("lastName", v("lastName") ? "" : "Last name is required."),
+    setErr("email", !v("email") ? "Email is required." : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")) ? "" : "Enter a valid email address."),
+    setErr("phone", /^\d{10}$/.test(v("phone")) ? "" : "Phone must be exactly 10 digits."),
+    setErr("country", $("country").value ? "" : "Select a country."),
+    setErr("state", $("state").value ? "" : "Select a state."),
+    setErr("dob", $("dob").value ? "" : "Date of birth is required."),
+    setErr("gender", gender ? "" : "Select a gender."),
+    setErr("skills", skills.length ? "" : "Pick at least one skill."),
+    setErr("terms", $("terms").checked ? "" : "You must accept the terms.")
+  ];
+  const ok = r.every(Boolean), box = $("form-success");
+  if(!ok){ show(box, false); return; }
+  const file = $("resume").files[0];
+  box.textContent = `Registration successful: ${v("firstName")} ${v("lastName")}, ${v("email")}, ${$("state").value}, ${$("country").value}, ${gender.value}, skills: ${skills.join(", ")}, experience: ${$("experience").value} years${file ? ", resume: " + file.name : ""}.`;
+  show(box, true);
+});
+$("reg-form").addEventListener("reset", () => {
+  setTimeout(() => { document.querySelectorAll(".err").forEach(x => x.textContent = ""); show($("form-success"), false); $("state").disabled = true; $("exp-out").textContent = "2"; }, 0);
+});
+
+/* ---------- Controls ---------- */
+$("click-btn").onclick = () => $("click-result").textContent = "Single click detected.";
+$("double-btn").ondblclick = () => $("click-result").textContent = "Double click detected.";
+$("right-btn").oncontextmenu = e => { e.preventDefault(); $("click-result").textContent = "Right click detected."; };
+$("alert-btn").onclick = () => { alert("This is a simple alert."); $("alert-result").textContent = "Alert was accepted."; };
+$("confirm-btn").onclick = () => { $("alert-result").textContent = confirm("Do you confirm?") ? "You pressed OK." : "You pressed Cancel."; };
+$("prompt-btn").onclick = () => { const t = prompt("Enter your name"); $("alert-result").textContent = t === null ? "Prompt dismissed." : "You entered: " + t; };
+function toast(t){ const el = $("toast"); el.textContent = t; show(el, true); setTimeout(() => show(el, false), 3000); }
+$("toast-btn").onclick = () => toast("Saved successfully.");
+$("modal-btn").onclick = () => {
+  $("modal-root").innerHTML = `<div class="overlay" id="modal-overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">Confirm action</h2><p>Are you sure you want to continue?</p><button id="modal-ok" class="primary">Yes</button><button id="modal-close">Close</button></div></div>`;
+  $("modal-close").onclick = () => $("modal-root").innerHTML = "";
+  $("modal-ok").onclick = () => { $("modal-root").innerHTML = ""; toast("Modal confirmed."); };
+};
+$("cdrop-btn").onclick = () => $("cdrop-list").hidden = !$("cdrop-list").hidden;
+document.querySelectorAll("#cdrop-list li").forEach(li => li.onclick = () => {
+  $("cdrop-result").textContent = "Selected: " + li.textContent; $("cdrop-btn").textContent = li.textContent; show($("cdrop-list"), false);
+});
+
+/* ---------- Table ---------- */
+let rows = [["Aarav Mehta","QA Engineer",70000],["Diya Sharma","Developer",95000],["Kabir Singh","Manager",120000],["Meera Nair","QA Engineer",72000],["Rohan Gupta","DevOps",105000],["Sana Khan","Designer",80000]]
+  .map(([name,role,salary]) => ({name,role,salary}));
+let sortCol = null, sortDir = 1;
+function renderTable(){
+  const q = $("filter").value.trim().toLowerCase();
+  let list = rows.filter(r => (r.name + " " + r.role).toLowerCase().includes(q));
+  if(sortCol) list = [...list].sort((a,b) => (a[sortCol] > b[sortCol] ? 1 : a[sortCol] < b[sortCol] ? -1 : 0) * sortDir);
+  $("emp-table").tBodies[0].innerHTML = list.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.role)}</td><td>${r.salary}</td><td><button class="del-btn" data-name="${esc(r.name)}">Delete</button></td></tr>`).join("") || '<tr><td colspan="4">No matching rows.</td></tr>';
+  $("row-count").textContent = list.length + " row(s) shown";
+  document.querySelectorAll(".del-btn").forEach(b => b.onclick = () => { rows = rows.filter(r => r.name !== b.dataset.name); renderTable(); });
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("filter").oninput = renderTable;
+document.querySelectorAll("th[data-col]").forEach(th => th.onclick = () => { sortDir = sortCol === th.dataset.col ? -sortDir : 1; sortCol = th.dataset.col; renderTable(); });
+$("add-row-btn").onclick = () => {
+  const n = $("new-name").value.trim(), r = $("new-role").value.trim();
+  if(!n || !r){ toast("Name and role are required."); return; }
+  rows.push({name:n, role:r, salary:60000}); $("new-name").value = ""; $("new-role").value = ""; renderTable();
+};
+renderTable();
+
+/* ---------- Dynamic ---------- */
+$("load-btn").onclick = () => {
+  show($("loaded-text"), false); show($("loading"), true);
+  setTimeout(() => { show($("loading"), false); show($("loaded-text"), true); }, 3000);
+};
+$("enable-start").onclick = () => {
+  const b = $("delayed-btn"); b.disabled = true; b.textContent = "I am disabled for now";
+  setTimeout(() => { b.disabled = false; b.textContent = "Now I am enabled"; }, 5000);
+};
+$("delayed-btn").onclick = () => toast("Delayed button clicked.");
+</script>
+</body>
+</html>
